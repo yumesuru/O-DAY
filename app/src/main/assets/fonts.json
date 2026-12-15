@@ -1,0 +1,603 @@
+[
+ {
+  "id": "pretendard",
+  "name": "프리텐다드",
+  "family": "Pretendard",
+  "slots": [
+   "ko",
+   "en"
+  ],
+  "file": "Pretendard-Bold.otf",
+  "variable": false,
+  "weight": 700,
+  "size": 1356924
+ },
+ {
+  "id": "sans",
+  "name": "본고딕",
+  "family": "Noto Sans KR",
+  "slots": [
+   "ko"
+  ],
+  "file": "NotoSansKR.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 4416044
+ },
+ {
+  "id": "nagothic",
+  "name": "나눔고딕",
+  "family": "Nanum Gothic",
+  "slots": [
+   "ko"
+  ],
+  "file": "NanumGothic-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 1371228
+ },
+ {
+  "id": "dodum",
+  "name": "고운돋움",
+  "family": "Gowun Dodum",
+  "slots": [
+   "ko"
+  ],
+  "file": "GowunDodum-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 7004188
+ },
+ {
+  "id": "dohyeon",
+  "name": "도현",
+  "family": "Do Hyeon",
+  "slots": [
+   "ko"
+  ],
+  "file": "DoHyeon-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 354476
+ },
+ {
+  "id": "serif",
+  "name": "본명조",
+  "family": "Noto Serif KR",
+  "slots": [
+   "ko"
+  ],
+  "file": "NotoSerifKR.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 11628356
+ },
+ {
+  "id": "namyeong",
+  "name": "나눔명조",
+  "family": "Nanum Myeongjo",
+  "slots": [
+   "ko"
+  ],
+  "file": "NanumMyeongjo-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 1912236
+ },
+ {
+  "id": "batang",
+  "name": "고운바탕",
+  "family": "Gowun Batang",
+  "slots": [
+   "ko"
+  ],
+  "file": "GowunBatang-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 7928148
+ },
+ {
+  "id": "ridi",
+  "name": "리디바탕",
+  "family": "RIDIBatang",
+  "slots": [
+   "ko"
+  ],
+  "file": "RIDIBatang.otf",
+  "variable": false,
+  "weight": 400,
+  "size": 1376244
+ },
+ {
+  "id": "songmyung",
+  "name": "송명",
+  "family": "Song Myung",
+  "slots": [
+   "ko"
+  ],
+  "file": "SongMyung-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 1154204
+ },
+ {
+  "id": "jua",
+  "name": "주아",
+  "family": "Jua",
+  "slots": [
+   "ko"
+  ],
+  "file": "Jua-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 1342160
+ },
+ {
+  "id": "cute",
+  "name": "귀여운",
+  "family": "Cute Font",
+  "slots": [
+   "ko"
+  ],
+  "file": "CuteFont-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 598484
+ },
+ {
+  "id": "yeonsung",
+  "name": "연성",
+  "family": "Yeon Sung",
+  "slots": [
+   "ko"
+  ],
+  "file": "YeonSung-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 1613208
+ },
+ {
+  "id": "himelody",
+  "name": "하이멜로디",
+  "family": "Hi Melody",
+  "slots": [
+   "ko"
+  ],
+  "file": "HiMelody-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 5981496
+ },
+ {
+  "id": "gamja",
+  "name": "감자꽃",
+  "family": "Gamja Flower",
+  "slots": [
+   "ko"
+  ],
+  "file": "GamjaFlower-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 6159256
+ },
+ {
+  "id": "poorstory",
+  "name": "푸어스토리",
+  "family": "Poor Story",
+  "slots": [
+   "ko"
+  ],
+  "file": "PoorStory-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 1784760
+ },
+ {
+  "id": "gaegu",
+  "name": "개구",
+  "family": "Gaegu",
+  "slots": [
+   "ko"
+  ],
+  "file": "Gaegu-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 1588764
+ },
+ {
+  "id": "pen",
+  "name": "나눔펜",
+  "family": "Nanum Pen Script",
+  "slots": [
+   "ko"
+  ],
+  "file": "NanumPenScript-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 2101252
+ },
+ {
+  "id": "dokdo",
+  "name": "동해독도",
+  "family": "East Sea Dokdo",
+  "slots": [
+   "ko"
+  ],
+  "file": "EastSeaDokdo-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 3036944
+ },
+ {
+  "id": "montserrat",
+  "name": "Montserrat",
+  "family": "Montserrat",
+  "slots": [
+   "en"
+  ],
+  "file": "Montserrat.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 149836
+ },
+ {
+  "id": "poppins",
+  "name": "Poppins",
+  "family": "Poppins",
+  "slots": [
+   "en"
+  ],
+  "file": "Poppins-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 25320
+ },
+ {
+  "id": "oswald",
+  "name": "Oswald",
+  "family": "Oswald",
+  "slots": [
+   "en"
+  ],
+  "file": "Oswald.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 37084
+ },
+ {
+  "id": "bebas",
+  "name": "Bebas Neue",
+  "family": "Bebas Neue",
+  "slots": [
+   "en"
+  ],
+  "file": "BebasNeue-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 27924
+ },
+ {
+  "id": "bodoni",
+  "name": "Bodoni Moda",
+  "family": "Bodoni Moda",
+  "slots": [
+   "en"
+  ],
+  "file": "BodoniModa.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 48552
+ },
+ {
+  "id": "dmserif",
+  "name": "DM Serif Display",
+  "family": "DM Serif Display",
+  "slots": [
+   "en"
+  ],
+  "file": "DMSerifDisplay-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 48164
+ },
+ {
+  "id": "baskerville",
+  "name": "Libre Baskerville",
+  "family": "Libre Baskerville",
+  "slots": [
+   "en"
+  ],
+  "file": "LibreBaskerville.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 76824
+ },
+ {
+  "id": "lora",
+  "name": "Lora",
+  "family": "Lora",
+  "slots": [
+   "en"
+  ],
+  "file": "Lora.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 60892
+ },
+ {
+  "id": "spacemono",
+  "name": "Space Mono",
+  "family": "Space Mono",
+  "slots": [
+   "en"
+  ],
+  "file": "SpaceMono-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 37112
+ },
+ {
+  "id": "pacifico",
+  "name": "Pacifico",
+  "family": "Pacifico",
+  "slots": [
+   "en"
+  ],
+  "file": "Pacifico-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 92432
+ },
+ {
+  "id": "caveat",
+  "name": "Caveat",
+  "family": "Caveat",
+  "slots": [
+   "en"
+  ],
+  "file": "Caveat.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 129492
+ },
+ {
+  "id": "dancing",
+  "name": "Dancing Script",
+  "family": "Dancing Script",
+  "slots": [
+   "en"
+  ],
+  "file": "DancingScript.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 64952
+ },
+ {
+  "id": "notojp",
+  "name": "ノトサンズ",
+  "family": "Noto Sans JP",
+  "slots": [
+   "ja"
+  ],
+  "file": "NotoSansJP.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 2863892
+ },
+ {
+  "id": "zenmaru",
+  "name": "ゼン丸ゴシック",
+  "family": "Zen Maru Gothic",
+  "slots": [
+   "ja"
+  ],
+  "file": "ZenMaruGothic-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 3669404
+ },
+ {
+  "id": "kosugi",
+  "name": "小杉丸ゴシック",
+  "family": "Kosugi Maru",
+  "slots": [
+   "ja"
+  ],
+  "file": "KosugiMaru-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 3490416
+ },
+ {
+  "id": "notoserifjp",
+  "name": "ノトセリフ",
+  "family": "Noto Serif JP",
+  "slots": [
+   "ja"
+  ],
+  "file": "NotoSerifJP.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 4046164
+ },
+ {
+  "id": "shippori",
+  "name": "しっぽり明朝",
+  "family": "Shippori Mincho",
+  "slots": [
+   "ja"
+  ],
+  "file": "ShipporiMincho-Bold.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 4108432
+ },
+ {
+  "id": "dela",
+  "name": "デラゴシック",
+  "family": "Dela Gothic One",
+  "slots": [
+   "ja"
+  ],
+  "file": "DelaGothicOne-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 1989148
+ },
+ {
+  "id": "yusei",
+  "name": "ユウセイマジック",
+  "family": "Yusei Magic",
+  "slots": [
+   "ja"
+  ],
+  "file": "YuseiMagic-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 2992160
+ },
+ {
+  "id": "hachimaru",
+  "name": "ハチマルポップ",
+  "family": "Hachi Maru Pop",
+  "slots": [
+   "ja"
+  ],
+  "file": "HachiMaruPop-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 4304244
+ },
+ {
+  "id": "rocknroll",
+  "name": "ロックンロール",
+  "family": "RocknRoll One",
+  "slots": [
+   "ja"
+  ],
+  "file": "RocknRollOne-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 2448684
+ },
+ {
+  "id": "dotgothic",
+  "name": "ドットゴシック",
+  "family": "DotGothic16",
+  "slots": [
+   "ja"
+  ],
+  "file": "DotGothic16-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 1811752
+ },
+ {
+  "id": "klee",
+  "name": "クレー",
+  "family": "Klee One",
+  "slots": [
+   "ja"
+  ],
+  "file": "KleeOne-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 6644752
+ },
+ {
+  "id": "notosanstc",
+  "name": "思源黑體",
+  "family": "Noto Sans TC",
+  "slots": [
+   "han"
+  ],
+  "file": "NotoSansTC.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 5115832
+ },
+ {
+  "id": "notoseriftc",
+  "name": "思源宋體",
+  "family": "Noto Serif TC",
+  "slots": [
+   "han"
+  ],
+  "file": "NotoSerifTC.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 7198584
+ },
+ {
+  "id": "notosanssc",
+  "name": "思源黑体",
+  "family": "Noto Sans SC",
+  "slots": [
+   "han"
+  ],
+  "file": "NotoSansSC.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 7775188
+ },
+ {
+  "id": "notoserifsc",
+  "name": "思源宋体",
+  "family": "Noto Serif SC",
+  "slots": [
+   "han"
+  ],
+  "file": "NotoSerifSC.ttf",
+  "variable": false,
+  "weight": 700,
+  "size": 10933224
+ },
+ {
+  "id": "mashan",
+  "name": "马善政",
+  "family": "Ma Shan Zheng",
+  "slots": [
+   "han"
+  ],
+  "file": "MaShanZheng-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 5787980
+ },
+ {
+  "id": "zcool",
+  "name": "站酷小薇",
+  "family": "ZCOOL XiaoWei",
+  "slots": [
+   "han"
+  ],
+  "file": "ZCOOLXiaoWei-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 3848620
+ },
+ {
+  "id": "longcang",
+  "name": "龙藏体",
+  "family": "Long Cang",
+  "slots": [
+   "han"
+  ],
+  "file": "LongCang-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 5080780
+ },
+ {
+  "id": "zhimang",
+  "name": "志莽行书",
+  "family": "Zhi Mang Xing",
+  "slots": [
+   "han"
+  ],
+  "file": "ZhiMangXing-Regular.ttf",
+  "variable": false,
+  "weight": 400,
+  "size": 3982204
+ }
+]
