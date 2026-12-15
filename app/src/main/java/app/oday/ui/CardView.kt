@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -65,9 +67,19 @@ data class CardLayout(val kind: LayoutKind = LayoutKind.DATE, val flipH: Boolean
 /** 카드 글자의 기본 크기 배율. 1.0이 처음 시안 크기. 글자 크기 단계(-4~+4)는 이 위에 더해진다. */
 const val TEXT_BASE = 1.0f
 
+/** 글자 간격 조정 한 단계의 크기(390 폭 카드 기준 dp). */
+const val GAP_STEP_DP = 2f
+
+/** 아래로 [px]만큼 간격을 늘린다(음수면 줄인다). 높이가 바뀌고 글자는 그만큼 옮겨 그려진다. */
+fun Modifier.nudgeDown(px: Int): Modifier = if (px == 0) this else layout { m, c ->
+    val p = m.measure(c)
+    layout(p.width, (p.height + px).coerceAtLeast(0)) { p.placeRelative(0, px) }
+}
+
 /** 글자 효과. 단계는 0~5. */
 object Fx {
     val outlineRadius = floatArrayOf(0f, 0.6f, 1.2f, 1.8f, 2.4f, 3.2f)
+    /** 그림자 블러 반지름. 0단계는 블러 없음. */
     val shadowBlur = floatArrayOf(0f, 2f, 4f, 6f, 9f, 12f)
     val shadowOffsetY = floatArrayOf(0f, 1f, 1f, 2f, 3f, 4f)
     val shadowAlpha = floatArrayOf(0f, 0.35f, 0.5f, 0.6f, 0.7f, 0.8f)
@@ -201,17 +213,21 @@ fun CardView(
 
         val padDp = pad.dp
         val gapDp = gap.dp
+        val tdGap = (big * 0.125f).dp // 제목과 날짜 사이(시안과 같은 비율). 제목-날짜가 붙는 배치는 모두 이 간격을 쓴다.
+        // 글꼴마다 줄 높이가 달라 글자 사이가 벌어지거나 붙으므로, 단계마다 조금씩 옮길 수 있게 한다.
+        val nudgePx = with(density) { (GAP_STEP_DP * ev.gapStep.coerceIn(-5, 5) * k).dp.toPx() }.roundToInt()
+        @Composable fun N(content: @Composable () -> Unit) = Box(Modifier.nudgeDown(nudgePx)) { content() }
         val l = layout
         when (l.kind) {
             LayoutKind.DATE -> {
                 Column(Modifier.fillMaxSize().padding(padDp), Arrangement.Center, Alignment.CenterHorizontally) {
-                    D(big); Spacer(Modifier.height(gapDp)); T(mid, maxLines = 2)
+                    D(big); Spacer(Modifier.height(gapDp)); N { T(mid, maxLines = 2) }
                 }
                 Box(Modifier.align(Alignment.BottomCenter).padding(bottom = (22f * k).dp)) { Dt() }
             }
             LayoutKind.TITLE -> {
                 Column(Modifier.fillMaxSize().padding(padDp), Arrangement.Center, Alignment.CenterHorizontally) {
-                    T(mid * 1.55f, maxLines = 3); Spacer(Modifier.height(gapDp)); D(big * 0.4f)
+                    T(mid * 1.55f, maxLines = 3); Spacer(Modifier.height(gapDp)); N { D(big * 0.4f) }
                 }
                 Box(Modifier.align(Alignment.BottomCenter).padding(bottom = (22f * k).dp)) { Dt() }
             }
@@ -219,8 +235,8 @@ fun CardView(
                 val textAlign = if (l.flipH) TextAlign.End else TextAlign.Start
                 val col: @Composable (Modifier) -> Unit = { m ->
                     Column(m, Arrangement.Center, if (l.flipH) Alignment.End else Alignment.Start) {
-                        if (l.kind == LayoutKind.SPLIT_TD) { T(mid, textAlign); Spacer(Modifier.height(gapDp / 2)); Dt(textAlign) }
-                        else { Dt(textAlign); Spacer(Modifier.height(gapDp / 2)); T(mid, textAlign) }
+                        if (l.kind == LayoutKind.SPLIT_TD) { T(mid, textAlign); Spacer(Modifier.height(tdGap)); N { Dt(textAlign) } }
+                        else { Dt(textAlign); Spacer(Modifier.height(tdGap)); N { T(mid, textAlign) } }
                     }
                 }
                 Row(Modifier.fillMaxSize().padding(padDp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gapDp)) {
@@ -247,10 +263,10 @@ fun CardView(
                 Box(Modifier.align(groupAlign).padding(padDp).fillMaxWidth(0.8f)) {
                     Column(Modifier.align(if (l.flipH) Alignment.TopEnd else Alignment.TopStart), horizontalAlignment = ha) {
                         when (l.kind) {
-                            LayoutKind.CORN_NT -> { D(big * 0.85f, ta); T(mid, ta) }
-                            LayoutKind.CORN_TN -> { T(mid, ta); D(big * 0.85f, ta) }
-                            LayoutKind.CORN_TD -> { T(mid, ta); Dt(ta) }
-                            else -> { Dt(ta); T(mid, ta) }
+                            LayoutKind.CORN_NT -> { D(big * 0.85f, ta); N { T(mid, ta) } }
+                            LayoutKind.CORN_TN -> { T(mid, ta); N { D(big * 0.85f, ta) } }
+                            LayoutKind.CORN_TD -> { T(mid, ta); Spacer(Modifier.height(tdGap)); N { Dt(ta) } }
+                            else -> { Dt(ta); Spacer(Modifier.height(tdGap)); N { T(mid, ta) } }
                         }
                     }
                 }
@@ -283,14 +299,15 @@ fun FxText(
     val base = TextStyle(fontSize = size, fontWeight = weight, fontFamily = family, textAlign = align, lineHeight = size * 1.25f)
     val dens = androidx.compose.ui.platform.LocalDensity.current.density
     val r = Fx.outlineRadius[ev.outline.coerceIn(0, 5)]
+    val sh = ev.shadow.coerceIn(0, 5)
+    val shadow = if (sh > 0) Shadow(glow.copy(alpha = Fx.shadowAlpha[sh]), Offset(0f, Fx.shadowOffsetY[sh] * k * dens), Fx.shadowBlur[ev.blurLevel.coerceIn(0, 5)] * k * dens) else null
     Box(modifier) {
+        // 그림자는 테두리 아래에 깔려야 하므로, 테두리가 있으면 가장 아래 층인 테두리 글자에 그림자를 달고 위 글자에는 달지 않는다.
         if (r > 0f) Text(
-            shown, style = base.copy(color = ring, drawStyle = Stroke(width = r * 2f * k * dens, join = androidx.compose.ui.graphics.StrokeJoin.Round)),
+            shown, style = base.copy(color = ring, shadow = shadow, drawStyle = Stroke(width = r * 2f * k * dens, join = androidx.compose.ui.graphics.StrokeJoin.Round)),
             maxLines = maxLines, overflow = TextOverflow.Ellipsis, softWrap = maxLines > 1,
         )
-        val sh = ev.shadow.coerceIn(0, 5)
-        val shadow = if (sh > 0) Shadow(glow.copy(alpha = Fx.shadowAlpha[sh]), Offset(0f, Fx.shadowOffsetY[sh] * k * dens), Fx.shadowBlur[sh] * k * dens) else null
-        Text(shown, style = base.copy(color = color, shadow = shadow), maxLines = maxLines, overflow = TextOverflow.Ellipsis, softWrap = maxLines > 1)
+        Text(shown, style = base.copy(color = color, shadow = if (r > 0f) null else shadow), maxLines = maxLines, overflow = TextOverflow.Ellipsis, softWrap = maxLines > 1)
     }
 }
 

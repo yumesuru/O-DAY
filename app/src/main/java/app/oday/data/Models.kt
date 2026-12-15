@@ -27,9 +27,14 @@ data class Ev(
     val fontStep: Int = 0,
     /** 제목 크기 단계(-4~+4). 비어 있으면 예전 기념일처럼 fontStep을 따른다. */
     val titleStep: Int? = null,
+    /** 제목과 날짜, 제목과 D+N 사이 간격 조정 단계(-5~+5). 글꼴마다 줄 높이가 달라 벌어지는 간격을 맞추는 데 쓴다. 0이 기본. */
+    val gapStep: Int = 0,
     val textColor: Long? = null,
     val outline: Int = 0,
+    /** 그림자 크기 단계(0~5). 0이면 그림자가 없다. */
     val shadow: Int = 0,
+    /** 그림자 블러 단계(0~5). 0은 블러 없음. 비어 있으면 예전 기념일처럼 그림자 크기 단계를 따른다. */
+    val shadowBlur: Int? = null,
     val dim: Int = 0,
     val outlineColor: Long? = null,
     val shadowColor: Long? = null,
@@ -42,6 +47,7 @@ data class Ev(
 ) {
     val localDate: LocalDate get() = LocalDate.parse(date)
     val titleSize: Int get() = titleStep ?: fontStep
+    val blurLevel: Int get() = shadowBlur ?: shadow
 }
 
 @Serializable

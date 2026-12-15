@@ -101,10 +101,12 @@ fun EditScreen(vm: AppVM, nav: Nav, id: String, isNew: Boolean, pickPhoto: ((Str
                 fun stepText(v: Int) = if (v == 0) "기본" else (if (v > 0) "+" else "") + v
                 LevelSlider("D+N 크기", ev.fontStep, -4, 4, stepText(ev.fontStep)) { ev = ev.copy(fontStep = it, titleStep = ev.titleSize) }
                 LevelSlider("제목 크기", ev.titleSize, -4, 4, stepText(ev.titleSize)) { ev = ev.copy(titleStep = it) }
+                LevelSlider("묶음 간격", ev.gapStep, -5, 5, stepText(ev.gapStep)) { ev = ev.copy(gapStep = it) }
                 ColorChoice("글자색", ev.textColor) { ev = ev.copy(textColor = it) }
                 LevelSlider("글자 테두리", ev.outline, 0, 5, "${ev.outline}") { ev = ev.copy(outline = it) }
                 ColorChoice("테두리 색", ev.outlineColor) { ev = ev.copy(outlineColor = it) }
-                LevelSlider("그림자", ev.shadow, 0, 5, "${ev.shadow}") { ev = ev.copy(shadow = it) }
+                LevelSlider("그림자 크기", ev.shadow, 0, 5, "${ev.shadow}") { ev = ev.copy(shadow = it) }
+                LevelSlider("그림자 블러", ev.blurLevel, 0, 5, if (ev.blurLevel == 0) "없음" else "${ev.blurLevel}") { ev = ev.copy(shadowBlur = it) }
                 ColorChoice("그림자 색", ev.shadowColor) { ev = ev.copy(shadowColor = it) }
                 LevelSlider("배경 어둡게", ev.dim, 0, 5, "${ev.dim}") { ev = ev.copy(dim = it) }
             }
