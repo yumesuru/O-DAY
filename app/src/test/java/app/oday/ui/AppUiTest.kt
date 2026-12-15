@@ -135,6 +135,20 @@ class AppUiTest {
         rule.onNodeWithText("업데이트 내역").assertExists() // 릴리스 목록은 네트워크에 따라 달라지므로 고정 문구는 보지 않는다
     }
 
+    @Test fun addButtonHidesWhileScrollingDown() {
+        val vm = AppVM(app)
+        val t = LocalDate.now()
+        (1..12).forEach { i -> vm.save(Ev("x$i", "기념일 $i", Mode.COUNTDOWN, t.plusDays(10L + i).toString(), createdAt = i.toLong())) }
+        launch(vm)
+        rule.onNodeWithContentDescription("기념일 추가").assertExists()
+        rule.onRoot().performTouchInput { swipeUp(startY = height * 0.75f, endY = height * 0.3f) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(1000)
+        rule.onNodeWithContentDescription("기념일 추가").assertDoesNotExist()
+        rule.onRoot().performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.75f) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(1000)
+        rule.onNodeWithContentDescription("기념일 추가").assertExists()
+    }
+
     @Test fun homeDetailEdit() {
         val vm = AppVM(app); seed(vm)
         vm.addCategory("오타쿠")

@@ -4,6 +4,15 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -25,6 +34,9 @@ import app.oday.core.DDay
 import androidx.compose.ui.semantics.semantics
 import app.oday.data.Ev
 
+/** 목록 맨 아래에 비우는 높이: + 버튼이 하단 탭 위로 올라온 만큼(버튼 56 + 간격 16). */
+private val ADD_SPACE = 80.dp
+
 @Composable
 fun eventPhoto(vm: AppVM, ev: Ev) = rememberBitmap(ev.image?.let { vm.store.imageFile(it) })
 
@@ -34,6 +46,16 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
     var picked by remember { mutableStateOf(setOf<String>()) }
     var confirmDelete by remember { mutableStateOf(false) }
     var sortOpen by remember { mutableStateOf(false) }
+    // 아래로 스크롤하면 + 버튼을 숨기고, 위로 스크롤하면 다시 보인다.
+    var addVisible by remember { mutableStateOf(true) }
+    val addHider = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < -2f) addVisible = false else if (available.y > 2f) addVisible = true
+                return Offset.Zero
+            }
+        }
+    }
     BackHandlerSelect(selecting) { selecting = false; picked = emptySet() }
 
     val tab = vm.homeTab.takeIf { it == null || it in vm.settings.categories }
@@ -81,13 +103,15 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
                 EmptyState(Modifier.weight(1f).fillMaxWidth())
             } else {
                 LazyColumn(
-                    Modifier.weight(1f).fillMaxWidth(),
+                    Modifier.weight(1f).fillMaxWidth().nestedScroll(addHider),
                     verticalArrangement = Arrangement.spacedBy(if (s.gapPadding && !s.cardListView) 12.dp else 0.dp),
                     contentPadding = PaddingValues(
                         start = if (s.sidePadding && !s.cardListView) 16.dp else 0.dp,
                         end = if (s.sidePadding && !s.cardListView) 16.dp else 0.dp,
                         // 탭 밑줄과 첫 카드가 맞닿지 않도록 (모서리·여백·간격 중 하나라도 켜져 있을 때)
                         top = if (!s.cardListView && (s.roundCorners || s.sidePadding || s.gapPadding)) 12.dp else 0.dp,
+                        // 맨 아래 기념일이 + 버튼에 가리지 않도록 버튼 높이만큼 비운다(고르는 중에는 버튼이 없다)
+                        bottom = if (selecting) 0.dp else ADD_SPACE,
                     ),
                 ) {
                     items(shown, key = { it.id }) { ev ->
@@ -120,9 +144,13 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
                 }
             } else BottomNav(nav, Screen.Home)
         }
-        if (!selecting) {
+        AnimatedVisibility(
+            visible = !selecting && addVisible,
+            modifier = Modifier.align(Alignment.BottomEnd),
+            enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 },
+        ) {
             Box(
-                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 84.dp + if (vm.toast != null) 56.dp else 0.dp)
+                Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = 84.dp + if (vm.toast != null) 56.dp else 0.dp)
                     .size(56.dp).clip(CircleShape).background(C.ink)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "기념일 추가") {
                         val e = vm.newEvent(); nav.go(Screen.Edit(e.id, true))
