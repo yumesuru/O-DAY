@@ -99,7 +99,7 @@ fun luminance(c: Color) = 0.2126f * c.red + 0.7152f * c.green + 0.0722f * c.blue
 /** 한 번 읽은 사진은 메모리에 두고, 목록을 오르내려도 다시 읽지 않는다. */
 object PhotoCache {
     private val cache = object : android.util.LruCache<String, Bitmap>(
-        (Runtime.getRuntime().maxMemory() / 6).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        (Runtime.getRuntime().maxMemory() / 4).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     ) {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
     }
@@ -117,7 +117,7 @@ object PhotoCache {
     fun load(file: File, maxSide: Int = 1600): Bitmap? {
         val k = key(file, maxSide)
         cache.get(k)?.let { return it }
-        val b = if (file.exists()) runCatching { decodeSampled(file, maxSide) }.getOrNull() else null
+        val b = if (file.exists()) runCatching { decodeForCard(file, CARD_PHOTO_WIDTH) }.getOrNull() else null
         if (b == null) { failed = failed + file.name; return null }
         if (file.name in failed) failed = failed - file.name
         cache.put(k, b)
@@ -138,6 +138,23 @@ fun rememberBitmap(file: File?): Bitmap? {
 }
 
 suspend fun <T> withContextIo(block: () -> T): T = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { block() }
+
+/** 홈 카드와 상세에 쓰는 사진의 가로 픽셀. 화면 폭보다 조금 넉넉하게 잡는다. */
+const val CARD_PHOTO_WIDTH = 1440
+
+/** 카드에 쓸 크기로 줄여 읽는다. 폰 사진(4000x3000 쯤)을 그대로 읽으면 한 장이 48MB라 캐시에 못 들어가 탭을 바꿀 때마다 다시 읽게 된다. */
+fun decodeForCard(file: File, width: Int): Bitmap? {
+    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.path, o)
+    if (o.outWidth <= 0) return null
+    var s = 1
+    while (o.outWidth / (s * 2) >= width) s *= 2
+    val raw = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = s }) ?: return null
+    if (raw.width <= width) return raw
+    val scaled = Bitmap.createScaledBitmap(raw, width, (raw.height * width.toFloat() / raw.width).toInt().coerceAtLeast(1), true)
+    if (scaled !== raw) raw.recycle()
+    return scaled
+}
 
 fun decodeSampled(file: File, maxSide: Int): Bitmap? {
     val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }

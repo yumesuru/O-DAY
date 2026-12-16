@@ -70,6 +70,7 @@ fun TimelineScreen(vm: AppVM, nav: Nav) {
     // 처음부터 오늘 줄에서 시작해, 지난 목록이 잠깐 보였다 사라지지 않게 한다. 탭을 바꾸면 새 목록으로 다시 시작한다.
     val state = remember(tab) { LazyListState(firstVisibleItemIndex = todayIndex.coerceAtLeast(0)) }
     val scope = rememberCoroutineScope()
+    PreloadPhotos(vm, vm.visible(tab) + vm.events) // 탭을 바꿀 때 사진이 비어 보이지 않게 미리 읽어 둔다
     LaunchedEffect(tab, vm.events.size) { if (todayIndex >= 0) state.scrollToItem(todayIndex) }
     GrowOnScroll(state, items.size) { if (horizon < MAX_HORIZON) horizon += INITIAL_HORIZON }
 

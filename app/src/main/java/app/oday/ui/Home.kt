@@ -48,6 +48,15 @@ private val ADD_SPACE = 80.dp
 @Composable
 fun eventPhoto(vm: AppVM, ev: Ev) = rememberBitmap(ev.image?.let { vm.store.imageFile(it) })
 
+/** 앞쪽 기념일의 사진부터 차례로 읽어 캐시에 둔다. */
+@Composable
+fun PreloadPhotos(vm: AppVM, events: List<Ev>) {
+    val names = events.mapNotNull { it.image }.distinct()
+    LaunchedEffect(names) {
+        withContextIo { names.forEach { n -> PhotoCache.load(vm.store.imageFile(n)) } }
+    }
+}
+
 @Composable
 fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
     var selecting by remember { mutableStateOf(false) }
@@ -113,11 +122,8 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
             delay(16)
         }
     }
-    // 홈에 들어오면 사진을 미리 읽어 둔다. 스크롤할 때 파란 기본색이 비치지 않게 한다.
-    val photoNames = shown.mapNotNull { it.image }
-    LaunchedEffect(photoNames) {
-        withContextIo { photoNames.forEach { n -> PhotoCache.load(vm.store.imageFile(n)) } }
-    }
+    // 홈에 들어오면 사진을 미리 읽어 둔다. 지금 탭의 사진을 먼저, 나머지 탭의 사진을 뒤이어 읽어 탭을 바꿀 때 빈 카드가 보이지 않게 한다.
+    PreloadPhotos(vm, shown + vm.events)
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {

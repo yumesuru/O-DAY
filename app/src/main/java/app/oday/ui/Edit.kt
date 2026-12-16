@@ -167,7 +167,7 @@ fun EditScreen(vm: AppVM, nav: Nav, id: String, isNew: Boolean, pickPhoto: ((Str
     }
 
     if (datePick) {
-        val st = rememberDatePickerState(initialSelectedDateMillis = ev.localDate.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
+        val st = rememberDatePickerState(initialSelectedDateMillis = ev.localDate.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(), yearRange = DATE_YEARS)
         DatePickerDialog(
             onDismissRequest = { datePick = false },
             confirmButton = { TextButton({ st.selectedDateMillis?.let { ev = ev.copy(date = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()) }; datePick = false }) { Text("확인", color = C.ink) } },
@@ -205,3 +205,6 @@ fun FontChooser(vm: AppVM, ev: Ev, slot: String, onSlot: (String) -> Unit, onPic
         if (fontError) Text(FONT_FAIL, fontSize = 13.sp, color = C.red)
     }
 }
+
+/** 날짜를 고를 수 있는 연도 범위. 기본값(1900~2100)으로는 그 이전 날짜를 고를 수 없어, 그레고리력이 쓰이기 시작한 1583년부터 둔다(직접 입력으로 바로 쓸 수 있다). */
+val DATE_YEARS = 1583..9999
