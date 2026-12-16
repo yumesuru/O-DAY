@@ -52,11 +52,11 @@ fun DetailScreen(vm: AppVM, nav: Nav, id: String, onSaveImages: (List<Ev>) -> Un
 
     Column(Modifier.fillMaxSize()) {
         // 상단 바는 없다. 사진만 화면 너비를 채운다.
-        Box(Modifier.fillMaxWidth().aspectRatio(2f).background(C.bg).then(if (photo == null) Modifier.border(1.dp, C.line2) else Modifier)) {
-            // 사진 부분만 누를 수 있는 층으로 두어, 아래의 제목 줄이 이 누르기에 묶이지 않게 한다.
-            Box(Modifier.matchParentSize().clickable { selected = !selected; menu = false }) {
-                if (photo != null) CroppedPhoto(photo, ev, Modifier.fillMaxSize())
-            }
+        // 맨 위는 홈 카드와 똑같은 카드다(글자 배치, 글꼴, 효과 모두 같다). 제목, D+N, 날짜는 카드 안에만 있다.
+        Box(Modifier.fillMaxWidth()) {
+            CardView(ev, vm.today, vm.settings, vm.layoutOf(ev), look, photo)
+            // 카드를 누르면 버튼이 나타나거나 사라진다.
+            Box(Modifier.matchParentSize().testTag("detail_card").clickable { selected = !selected; menu = false })
             if (selected) {
                 Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp).size(44.dp).clip(CircleShape).background(Color(0x8C14121A)).testTag("detail_close").clickable { nav.back() }, contentAlignment = Alignment.Center) { Icon(Icons.close, 22.dp, Color.White) }
                 Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp)) {
@@ -70,17 +70,8 @@ fun DetailScreen(vm: AppVM, nav: Nav, id: String, onSaveImages: (List<Ev>) -> Un
                 }
             }
         }
-        Row(
-            Modifier.fillMaxWidth().zIndex(1f).drawWithLine().pointerInput(Unit) { detectTapGestures { selected = false; menu = false } }.padding(horizontal = 20.dp, vertical = 14.dp), // 아래 선이 타임라인 세로선 위에 그려진다
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(ev.title.ifBlank { "제목 없음" }, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), fontFamily = look.ko(ev.fonts["ko"]))
-            // D 숫자와 날짜는 오른쪽 끝에 맞춘다.
-            Column(horizontalAlignment = Alignment.End) {
-                Text(DDay.label(ev.mode, ev.localDate, ev.countFirstDay, vm.today), fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.testTag("detail_d"), fontFamily = look.en(ev.fonts["en"]) ?: look.ko(ev.fonts["ko"]))
-                Text(DDay.dateLine(ev.mode, ev.localDate), fontSize = 13.sp, color = C.sub, textAlign = TextAlign.End, modifier = Modifier.testTag("detail_date"))
-            }
-        }
+        // 카드 아래 선은 타임라인 세로선 위에 그려진다.
+        Spacer(Modifier.fillMaxWidth().height(1.dp).zIndex(1f).drawWithLine().pointerInput(Unit) { detectTapGestures { selected = false; menu = false } })
         Box(
             Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().pointerInput(Unit) {
                 awaitPointerEventScope {

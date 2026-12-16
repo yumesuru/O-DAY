@@ -235,8 +235,8 @@ fun CardView(
                 val textAlign = if (l.flipH) TextAlign.End else TextAlign.Start
                 val col: @Composable (Modifier) -> Unit = { m ->
                     Column(m, Arrangement.Center, if (l.flipH) Alignment.End else Alignment.Start) {
-                        if (l.kind == LayoutKind.SPLIT_TD) { T(mid, textAlign); Spacer(Modifier.height(tdGap)); N { Dt(textAlign) } }
-                        else { Dt(textAlign); Spacer(Modifier.height(tdGap)); N { T(mid, textAlign) } }
+                        if (l.kind == LayoutKind.SPLIT_TD) { T(mid, textAlign, maxLines = 2); Spacer(Modifier.height(tdGap)); N { Dt(textAlign) } }
+                        else { Dt(textAlign); Spacer(Modifier.height(tdGap)); N { T(mid, textAlign, maxLines = 2) } }
                     }
                 }
                 Row(Modifier.fillMaxSize().padding(padDp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gapDp)) {
@@ -260,13 +260,13 @@ fun CardView(
                 val ta = if (l.flipH) TextAlign.End else TextAlign.Start
                 val ha = if (l.flipH) Alignment.End else Alignment.Start
                 val oTa = if (l.flipH) TextAlign.Start else TextAlign.End
-                Box(Modifier.align(groupAlign).padding(padDp).fillMaxWidth(0.8f)) {
+                Box(Modifier.align(groupAlign).padding(padDp).fillMaxWidth()) { // 반대쪽 모서리 글자는 위아래로 떨어져 있어 폭을 다 써도 겹치지 않는다
                     Column(Modifier.align(if (l.flipH) Alignment.TopEnd else Alignment.TopStart), horizontalAlignment = ha) {
                         when (l.kind) {
-                            LayoutKind.CORN_NT -> { D(big * 0.85f, ta); N { T(mid, ta) } }
-                            LayoutKind.CORN_TN -> { T(mid, ta); N { D(big * 0.85f, ta) } }
-                            LayoutKind.CORN_TD -> { T(mid, ta); Spacer(Modifier.height(tdGap)); N { Dt(ta) } }
-                            else -> { Dt(ta); Spacer(Modifier.height(tdGap)); N { T(mid, ta) } }
+                            LayoutKind.CORN_NT -> { D(big * 0.85f, ta); N { T(mid, ta, maxLines = 2) } }
+                            LayoutKind.CORN_TN -> { T(mid, ta, maxLines = 2); N { D(big * 0.85f, ta) } }
+                            LayoutKind.CORN_TD -> { T(mid, ta, maxLines = 2); Spacer(Modifier.height(tdGap)); N { Dt(ta) } }
+                            else -> { Dt(ta); Spacer(Modifier.height(tdGap)); N { T(mid, ta, maxLines = 2) } }
                         }
                     }
                 }

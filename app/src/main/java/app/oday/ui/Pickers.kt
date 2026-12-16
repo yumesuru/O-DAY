@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.window.Dialog
@@ -40,6 +41,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 
 /** 0~5 같은 단계를 고르는 슬라이더. */
+/** 슬라이더의 실수 값을 단계 정수로. 3.9999998 같은 값이 3으로 잘려 +4를 고를 수 없던 버그를 막으려고 반올림한다. */
+internal fun stepOf(v: Float): Int = v.roundToInt()
+
 @Composable
 fun LevelSlider(label: String, value: Int, min: Int, max: Int, valueText: String, onChange: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -48,7 +52,7 @@ fun LevelSlider(label: String, value: Int, min: Int, max: Int, valueText: String
             Text(valueText, fontSize = 13.sp, color = C.sub)
         }
         Slider(
-            value = value.toFloat(), onValueChange = { onChange(it.toInt()) }, valueRange = min.toFloat()..max.toFloat(), steps = max - min - 1,
+            value = value.toFloat(), onValueChange = { onChange(stepOf(it)) }, valueRange = min.toFloat()..max.toFloat(), steps = max - min - 1,
             colors = SliderDefaults.colors(thumbColor = C.ink, activeTrackColor = C.ink, inactiveTrackColor = C.line2, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {

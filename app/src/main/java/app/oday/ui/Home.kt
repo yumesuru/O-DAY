@@ -4,6 +4,14 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -46,6 +54,8 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
     var picked by remember { mutableStateOf(setOf<String>()) }
     var confirmDelete by remember { mutableStateOf(false) }
     var sortOpen by remember { mutableStateOf(false) }
+    // 직접 정렬은 '순서 바꾸기' 중에만 핸들이 보인다. 완료를 누르면 핸들이 사라지고, 앱을 다시 켜도 핸들 없이 시작한다.
+    var reordering by remember { mutableStateOf(false) }
     // 아래로 스크롤하면 + 버튼을 숨기고, 위로 스크롤하면 다시 보인다.
     var addVisible by remember { mutableStateOf(true) }
     val addHider = remember {
@@ -57,11 +67,52 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
         }
     }
     BackHandlerSelect(selecting) { selecting = false; picked = emptySet() }
+    BackHandlerSelect(reordering && !selecting) { reordering = false }
 
     val tab = vm.homeTab.takeIf { it == null || it in vm.settings.categories }
     val shown = vm.sorted(vm.visible(tab))
     val s = vm.settings
     val empty = vm.events.isEmpty()
+
+    // 직접 정렬: 오른쪽 핸들을 끌어 순서를 바꾼다. 끄는 카드는 손가락을 따라가고 나머지는 자리를 비켜 준다.
+    val listState = rememberLazyListState()
+    val manual = vm.sort == app.oday.Sort.MANUAL && reordering && !selecting && !empty
+    var draggingId by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    fun moveDragged(id: String, dy: Float) {
+        dragOffset += dy
+        val infos = listState.layoutInfo.visibleItemsInfo
+        val me = infos.firstOrNull { it.key == id } ?: return
+        val center = me.offset + me.size / 2f + dragOffset
+        val target = infos.firstOrNull { it.key != id && center > it.offset && center < it.offset + it.size } ?: return
+        val ids = vm.sorted(vm.visible(vm.homeTab)).map { it.id }.toMutableList()
+        val from = ids.indexOf(id); val to = ids.indexOf(target.key as? String)
+        if (from < 0 || to < 0) return
+        val down = to > from
+        val spacing = if (down) target.offset - (me.offset + me.size) else me.offset - (target.offset + target.size)
+        val newOffset = if (down) me.offset + target.size + spacing else target.offset
+        ids.add(to, ids.removeAt(from))
+        dragOffset += me.offset - newOffset // 자리가 바뀌어도 카드는 손가락 밑에 그대로 있게 한다
+        vm.reorder(ids)
+    }
+    // 화면 위나 아래 끝에 대고 끌면 목록이 따라 움직인다.
+    LaunchedEffect(draggingId) {
+        val id = draggingId ?: return@LaunchedEffect
+        while (draggingId == id) {
+            val info = listState.layoutInfo
+            val me = info.visibleItemsInfo.firstOrNull { it.key == id }
+            if (me != null) {
+                val top = me.offset + dragOffset; val bottom = top + me.size
+                val dy = when {
+                    top < info.viewportStartOffset + 24 -> -14f
+                    bottom > info.viewportEndOffset - 24 -> 14f
+                    else -> 0f
+                }
+                if (dy != 0f) { dragOffset += listState.scrollBy(dy); moveDragged(id, 0f) }
+            }
+            delay(16)
+        }
+    }
     // 홈에 들어오면 사진을 미리 읽어 둔다. 스크롤할 때 파란 기본색이 비치지 않게 한다.
     val photoNames = shown.mapNotNull { it.image }
     LaunchedEffect(photoNames) {
@@ -78,6 +129,11 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
                         picked = if (picked.containsAll(shown.map { it.id }) && shown.isNotEmpty()) picked - shown.map { it.id }.toSet() else picked + shown.map { it.id }
                     }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Text(if (picked.containsAll(shown.map { it.id }) && shown.isNotEmpty()) "선택 해제" else "모두 선택", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 }
+            } else if (manual) {
+                Row(Modifier.fillMaxWidth().statusBarsPadding().height(68.dp).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("순서 바꾸기", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                    Box(Modifier.height(44.dp).clickable { reordering = false }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Text("완료", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                }
             } else {
                 TopBar("기념일") {
                     if (!empty) {
@@ -89,7 +145,7 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
                                 app.oday.Sort.values().forEach { so ->
                                     DropdownMenuItem(
                                         text = { Text(so.label, fontSize = 14.sp, fontWeight = if (so == vm.sort) FontWeight.Bold else FontWeight.Normal) },
-                                        onClick = { vm.sort = so; sortOpen = false },
+                                        onClick = { vm.sort = so; reordering = so == app.oday.Sort.MANUAL; sortOpen = false },
                                     )
                                 }
                             }
@@ -104,6 +160,7 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
             } else {
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth().nestedScroll(addHider),
+                    state = listState,
                     verticalArrangement = Arrangement.spacedBy(if (s.gapPadding && !s.cardListView) 12.dp else 0.dp),
                     contentPadding = PaddingValues(
                         start = if (s.sidePadding && !s.cardListView) 16.dp else 0.dp,
@@ -121,11 +178,24 @@ fun HomeScreen(vm: AppVM, nav: Nav, onSaveImages: (List<Ev>) -> Unit) {
                             if (selecting) picked = if (on) picked - ev.id else picked + ev.id
                             else nav.go(Screen.Detail(ev.id))
                         }
-                        if (s.cardListView) EventRow(vm, ev, on, selecting, dimmed, click)
-                        else Box(Modifier.clickable(onClick = click)) {
-                            CardView(ev, vm.today, s, vm.layoutOf(ev), vm.lookupFor(ev), eventPhoto(vm, ev), rounded = s.roundCorners)
-                            if (dimmed) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)))
-                            if (selecting) SelectDot(on, Modifier.align(Alignment.TopEnd).padding(12.dp))
+                        val dragging = ev.id == draggingId
+                        val handle: (@Composable (Modifier, Boolean) -> Unit)? = if (!manual) null else { m, onPhoto ->
+                            DragHandle(
+                                m, onPhoto,
+                                onStart = { draggingId = ev.id; dragOffset = 0f },
+                                onMove = { dy -> moveDragged(ev.id, dy) },
+                                onEnd = { draggingId = null; dragOffset = 0f },
+                            )
+                        }
+                        val place = if (dragging) Modifier.zIndex(1f).graphicsLayer { translationY = dragOffset; scaleX = 1.02f; scaleY = 1.02f; shadowElevation = 24f } else Modifier.animateItem()
+                        Box(place) {
+                            if (s.cardListView) EventRow(vm, ev, on, selecting, dimmed, click, handle)
+                            else Box(Modifier.clickable(onClick = click)) {
+                                CardView(ev, vm.today, s, vm.layoutOf(ev), vm.lookupFor(ev), eventPhoto(vm, ev), rounded = s.roundCorners)
+                                if (dimmed) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)))
+                                if (selecting) SelectDot(on, Modifier.align(Alignment.TopEnd).padding(12.dp))
+                                handle?.invoke(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp), true)
+                            }
                         }
                     }
                 }
@@ -175,25 +245,47 @@ fun SelectDot(on: Boolean, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EventRow(vm: AppVM, ev: Ev, on: Boolean, selecting: Boolean, dimmed: Boolean, onClick: () -> Unit) {
+fun EventRow(vm: AppVM, ev: Ev, on: Boolean, selecting: Boolean, dimmed: Boolean, onClick: () -> Unit, handle: (@Composable (Modifier, Boolean) -> Unit)? = null) {
     val photo = eventPhoto(vm, ev)
     val look = vm.lookupFor(ev)
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).drawWithLine().padding(horizontal = 24.dp, vertical = 12.dp).alpha(if (dimmed) 0.4f else 1f),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(C.bg).then(if (photo == null) Modifier.border(1.dp, C.line2, CircleShape) else Modifier)) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(C.bg).then(if (photo == null) Modifier.border(1.dp, C.line2, CircleShape) else Modifier)) {
             if (photo != null) CroppedPhoto(photo, ev, Modifier.fillMaxSize())
         }
         Column(Modifier.weight(1f)) {
             // 카드와 같게, 제목은 글자 종류별 글꼴(한글, 영문, 가나, 한자), 날짜는 한글 글꼴, D 숫자는 영문 글꼴(없으면 한글 글꼴)을 쓴다.
             val ko = look.ko(ev.fonts["ko"])
             val scripts = ScriptFonts(ko, look.en(ev.fonts["en"]) ?: ko, look.ja(ev.fonts["ja"]), look.han(ev.fonts["han"]))
-            Text(scriptRuns(ev.title.ifBlank { "제목 없음" }, scripts), fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = ko)
-            Text(DDay.dateLine(ev.mode, ev.localDate), fontSize = 13.sp, color = C.sub, fontFamily = ko)
+            Text(scriptRuns(ev.title.ifBlank { "제목 없음" }, scripts), fontSize = (LIST_TEXT_SP * listFontScale(vm.fontIdFor(ev, "ko"))).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = ko)
+            Text(DDay.dateLine(ev.mode, ev.localDate), fontSize = 12.sp, color = C.sub, fontFamily = ko)
         }
-        Text(DDay.label(ev.mode, ev.localDate, ev.countFirstDay, vm.today), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = look.en(ev.fonts["en"]) ?: look.ko(ev.fonts["ko"]))
+        Text(DDay.label(ev.mode, ev.localDate, ev.countFirstDay, vm.today), fontSize = (LIST_TEXT_SP * listFontScale(vm.fontIdFor(ev, "en") ?: vm.fontIdFor(ev, "ko"))).sp, fontWeight = FontWeight.Bold, fontFamily = look.en(ev.fonts["en"]) ?: look.ko(ev.fonts["ko"]))
         if (selecting) SelectDot(on)
+        handle?.invoke(Modifier, false)
+    }
+}
+
+/** 리스트 보기의 제목과 D+N 글자 크기(sp). 둘을 같게 두고, 기념일마다 정한 크기는 따르지 않는다(글꼴만 따른다). */
+const val LIST_TEXT_SP = 14
+
+/** 글꼴마다 같은 크기에서 글자가 작게 보이는 정도가 달라, 눈에 띄게 작은 글꼴은 리스트에서 키워 크기를 맞춘다.
+ *  나눔펜은 글자 높이가 다른 글꼴의 약 0.62배(한글 0.57em 대 0.87~0.92em)라서 1.5배로 키운다. */
+fun listFontScale(fontId: String?): Float = when (fontId) { "pen" -> 1.5f; else -> 1f }
+
+/** 직접 정렬의 순서 바꾸기 핸들. [onPhoto]가 true면 사진 위에 놓이므로 어두운 원 위에 흰 아이콘으로 그린다. */
+@Composable
+fun DragHandle(modifier: Modifier, onPhoto: Boolean, onStart: () -> Unit, onMove: (Float) -> Unit, onEnd: () -> Unit) {
+    Box(
+        modifier.size(48.dp).pointerInput(Unit) {
+            detectDragGestures(onDragStart = { onStart() }, onDrag = { change, d -> change.consume(); onMove(d.y) }, onDragEnd = onEnd, onDragCancel = onEnd)
+        }.semantics { contentDescription2("순서 바꾸기") },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (onPhoto) Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) { Icon(Icons.drag, 22.dp, Color.White) }
+        else Icon(Icons.drag, 24.dp, C.sub)
     }
 }
 

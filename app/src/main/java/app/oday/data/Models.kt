@@ -69,6 +69,11 @@ data class Settings(
     val defaultFonts: Map<String, String> = emptyMap(),
     val categories: List<String> = listOf("자캐", "2차", "드림", "덕질"),
     val cardListView: Boolean = false,
+    /** 홈의 정렬(Sort 이름)과 카테고리 탭. 앱을 다시 켜도 이어서 쓴다. 탭이 null이면 전체. */
+    val homeSort: String = "UPCOMING",
+    val homeTab: String? = null,
+    /** '직접 정렬'의 순서(기념일 id). 목록에 없는 새 기념일은 맨 위에 온다. */
+    val manualOrder: List<String> = emptyList(),
     val fonts: List<FontEntry> = emptyList(),
 )
 

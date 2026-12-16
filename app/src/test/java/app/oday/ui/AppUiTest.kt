@@ -156,13 +156,12 @@ class AppUiTest {
         shot("10_home")
         waitText("레이 생일")
         rule.onNodeWithText("레이 생일").performClick(); rule.waitForIdle(); shot("11_detail")
-        // 상세: D 숫자와 날짜의 오른쪽 끝이 같아야 한다
-        val d = rule.onNodeWithTag("detail_d").fetchSemanticsNode().boundsInRoot
-        val dt = rule.onNodeWithTag("detail_date").fetchSemanticsNode().boundsInRoot
-        assertEquals("D 숫자와 날짜의 오른쪽 끝", d.right, dt.right, 0.5f)
+        // 상세 맨 위는 홈 카드와 같은 카드라서 제목, D+N, 날짜가 카드 안에 보인다.
+        rule.onNodeWithTag("detail_card").assertExists()
+        rule.onAllNodesWithText("레이 생일").assertCountEquals(1)
         // 처음에는 일러스트 위에 반투명 버튼이 보이고, 일러스트 밖을 만지면 사라진다.
         rule.onNodeWithTag("detail_close").assertExists()
-        rule.onNodeWithTag("detail_d").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("detail_card").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("detail_close").assertDoesNotExist()
     }
 

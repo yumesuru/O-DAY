@@ -168,6 +168,7 @@ object Icons {
     // 시안에 없는 아이콘(보조)
     val upload = svg("ul", 2f, strokes = arrayOf("M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"))
     val share = svg("share", 2f, strokes = arrayOf("M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"))
+    val drag = svg("drag", 2f, strokes = arrayOf("M5 8h14", "M5 12h14", "M5 16h14"))
     val cards = svg("cards", 2f, strokes = arrayOf(rect(4f, 4f, 16f, 7f), rect(4f, 13f, 16f, 7f)))
     val grid = svg("grid", 2f, strokes = arrayOf(rect(4f, 4f, 6f, 6f), rect(14f, 4f, 6f, 6f), rect(4f, 14f, 6f, 6f), rect(14f, 14f, 6f, 6f)))
     val dots = svg("dots", 2.6f, strokes = arrayOf("M12 5v.1M12 12v.1M12 19v.1"))

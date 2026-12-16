@@ -17,7 +17,7 @@ import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 
-enum class Sort(val label: String) { UPCOMING("다가오는 순"), ELAPSED("경과일 순"), RECENT("최근 추가 순"), NAME("이름 순") }
+enum class Sort(val label: String) { UPCOMING("다가오는 순"), ELAPSED("경과일 순"), RECENT("최근 추가 순"), NAME("이름 순"), MANUAL("직접 정렬") }
 
 class AppVM(private val app: Application) : AndroidViewModel(app) {
     val store = Store(File(app.filesDir, "oday"))
@@ -26,9 +26,20 @@ class AppVM(private val app: Application) : AndroidViewModel(app) {
     var today by mutableStateOf(LocalDate.now()); private set
 
     /** 홈과 타임라인은 카테고리 탭 선택을 따로 쓴다. null은 전체. */
-    var homeTab by mutableStateOf<String?>(null)
+    var homeTab: String?
+        get() = settings.homeTab?.takeIf { it in settings.categories }
+        set(v) { if (v != settings.homeTab) saveSettingsOnly { it.copy(homeTab = v) } }
     var timelineTab by mutableStateOf<String?>(null)
-    var sort by mutableStateOf(Sort.UPCOMING)
+    var sort: Sort
+        get() = Sort.values().firstOrNull { it.name == settings.homeSort } ?: Sort.UPCOMING
+        set(v) {
+            if (v == sort) return
+            // 직접 정렬로 처음 바꿀 때는 지금 보이는 순서에서 시작한다.
+            val seed = if (v == Sort.MANUAL) sorted(events).map { it.id } else settings.manualOrder
+            saveSettingsOnly { it.copy(homeSort = v.name, manualOrder = seed) }
+        }
+    /** 정렬이나 탭을 바꿀 때마다 알림을 다시 걸 필요는 없으므로 설정 파일만 저장한다. */
+    private fun saveSettingsOnly(block: (Settings) -> Settings) { settings = block(settings); store.saveSettings(settings) }
     var toast by mutableStateOf<String?>(null); private set
 
     /** 새 버전이 있으면 설정의 버전 줄에 "업데이트" 표시를 띄운다. 앱을 켠 뒤 한 번만 확인한다. */
@@ -145,6 +156,9 @@ class AppVM(private val app: Application) : AndroidViewModel(app) {
         try { FontFamily(Typeface.createFromFile(store.fontFile(f.file))) } catch (e: Exception) { null }
     }
 
+    /** 칸(ko, en, ja, han)마다 지금 기념일에 쓰는 글꼴 id. 개별 글꼴 적용이 꺼져 있으면 기본 글꼴의 id다. */
+    fun fontIdFor(ev: Ev, slot: String): String? = (if (settings.perFont) ev.fonts else settings.defaultFonts)[slot]
+
     /** 카드에 쓰는 글꼴. 개별 글꼴 적용이 꺼져 있으면 기본 글꼴을 쓴다. */
     fun lookupFor(ev: Ev): FontLookup = FontLookup { slot, _ ->
         val m = if (settings.perFont) ev.fonts else settings.defaultFonts
@@ -163,7 +177,7 @@ class AppVM(private val app: Application) : AndroidViewModel(app) {
 
     fun reset() {
         store.wipe()
-        events = emptyList(); settings = Settings(); typefaces.clear(); homeTab = null; timelineTab = null
+        events = emptyList(); settings = Settings(); typefaces.clear(); timelineTab = null
         Notifier.rescheduleAll(app)
     }
 
@@ -177,6 +191,19 @@ class AppVM(private val app: Application) : AndroidViewModel(app) {
         Sort.ELAPSED -> list.sortedByDescending { java.time.temporal.ChronoUnit.DAYS.between(it.localDate, today) }
         Sort.RECENT -> list.sortedByDescending { it.createdAt }
         Sort.NAME -> list.sortedBy { it.title }
+        // 직접 정렬: 정해 둔 순서대로, 순서에 없는 새 기념일은 맨 위에 최근 것부터
+        Sort.MANUAL -> {
+            val idx = settings.manualOrder.withIndex().associate { (i, id) -> id to i }
+            list.sortedWith(compareBy<Ev> { idx[it.id] ?: -1 }.thenByDescending { it.createdAt })
+        }
+    }
+
+    /** 직접 정렬에서 지금 보이는 목록을 [visibleIds] 순서로 바꾼다. 보이지 않는 기념일의 자리는 그대로 둔다. */
+    fun reorder(visibleIds: List<String>) {
+        val full = events.sortedWith(compareBy<Ev> { e -> settings.manualOrder.indexOf(e.id).let { if (it < 0) -1 else it } }.thenByDescending { it.createdAt }).map { it.id }
+        val vis = visibleIds.toSet(); val next = visibleIds.iterator()
+        val merged = full.map { if (it in vis) next.next() else it }
+        saveSettingsOnly { it.copy(manualOrder = merged) }
     }
 
     fun layoutOf(ev: Ev): CardLayout =
@@ -193,7 +220,7 @@ class AppVM(private val app: Application) : AndroidViewModel(app) {
         if (n.isEmpty() || (n != old && n in settings.categories)) return false
         update { it.copy(categories = it.categories.map { c -> if (c == old) n else c }) }
         events = events.map { if (it.category == old) it.copy(category = n) else it }
-        if (homeTab == old) homeTab = n; if (timelineTab == old) timelineTab = n
+        if (settings.homeTab == old) settings = settings.copy(homeTab = n); if (timelineTab == old) timelineTab = n
         commit(); return true
     }
     fun moveCategory(name: String, delta: Int) {
@@ -204,7 +231,7 @@ class AppVM(private val app: Application) : AndroidViewModel(app) {
     fun deleteCategory(name: String) {
         update { it.copy(categories = it.categories - name) }
         events = events.map { if (it.category == name) it.copy(category = null) else it }
-        if (homeTab == name) homeTab = null; if (timelineTab == name) timelineTab = null
+        if (settings.homeTab == name) settings = settings.copy(homeTab = null); if (timelineTab == name) timelineTab = null
         commit()
     }
 }
