@@ -165,6 +165,26 @@ class AppUiTest {
         rule.onNodeWithTag("detail_close").assertDoesNotExist()
     }
 
+    @Test fun tappingAnEventNotificationOpensThatEventsDetail() {
+        val vm = AppVM(app); seed(vm)
+        vm.save(Ev("zz", "알림 기념일", Mode.COUNTDOWN, LocalDate.now().plusDays(3).toString(), createdAt = 99))
+        rule.setContent { ODayTheme { ODayApp(vm, {}, {}, { it(null) }, host, "event:zz") } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("detail_close").assertExists()
+        rule.onNodeWithTag("detail_card").assertExists()
+        assertTrue(rule.onAllNodesWithText("알림 기념일").fetchSemanticsNodes().isNotEmpty())
+        // 뒤로 가면 홈이다
+        rule.onNodeWithTag("detail_close").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("detail_card").assertDoesNotExist()
+    }
+
+    @Test fun notificationOfADeletedEventJustShowsHome() {
+        val vm = AppVM(app); seed(vm)
+        rule.setContent { ODayTheme { ODayApp(vm, {}, {}, { it(null) }, host, "event:gone") } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("detail_card").assertDoesNotExist()
+    }
+
     @Test fun editNewEvent() {
         val vm = AppVM(app)
         launch(vm)

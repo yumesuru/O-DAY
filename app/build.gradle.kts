@@ -15,8 +15,8 @@ android {
         applicationId = "app.oday"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.1.1"
+        versionCode = 6
+        versionName = "1.1.2"
     }
 
     // 정식 서명 키는 저장소 밖에 둔다. 프로젝트 맨 위에 keystore.properties(깃에서 제외)가 있으면 그 키로 release를 서명한다.

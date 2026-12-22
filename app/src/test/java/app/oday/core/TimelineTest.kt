@@ -80,24 +80,24 @@ class TimelineTest {
         val on = elapsed.copy(notiHundred = true, notiYear = true)
         val plan = NotiPlan.upcoming(listOf(on), Settings(notiHour = 9, notiMinute = 30), noon)
         val first = plan.first()
-        assertEquals("레이 500일", first.title)
+        assertEquals("제목은 그날의 D 표기", "D+500", first.title)
+        assertEquals("부제는 기념일 이름", "레이", first.content)
         assertEquals(LocalDateTime.of(2027, 3, 11, 9, 30), first.at)
-        assertEquals("2027.03.11", first.content)
-        assertTrue(plan.any { it.title == "레이 2주년" })
-        assertTrue(plan.none { it.title == "레이 1주년" })
+        assertTrue("주년은 주년으로", plan.any { it.at.toLocalDate() == java.time.LocalDate.of(2027, 10, 28) && it.title == "2주년" && it.content == "레이" })
+        assertTrue("지난 1주년은 없음", plan.none { it.at.toLocalDate() == java.time.LocalDate.of(2026, 10, 28) })
         assertTrue(plan.none { it.at.isBefore(noon) })
     }
 
     @Test fun onlyTheOnSwitchesCount() {
         val onlyYear = elapsed.copy(notiYear = true)
         val plan = NotiPlan.upcoming(listOf(onlyYear), Settings(), noon, days = 400)
-        assertTrue(plan.all { it.title.endsWith("주년") })
+        assertTrue("주년만 켰으므로 10월 28일에만", plan.isNotEmpty() && plan.all { it.at.monthValue == 10 && it.at.dayOfMonth == 28 && it.title.endsWith("주년") })
     }
 
     @Test fun repeatAndCountdownUseTheDayAlarm() {
         val plan = NotiPlan.upcoming(listOf(repeat.copy(notiDay = true), count.copy(notiDay = true)), Settings(), noon, days = 400)
-        assertEquals(listOf("방영", "생일"), plan.map { it.title })
-        assertEquals("매년 03.02", plan.first { it.eventId == "r" }.content)
+        assertEquals(listOf("D-DAY", "D-DAY"), plan.map { it.title })
+        assertEquals(listOf(count.title, repeat.title), plan.map { it.content })
     }
 
     @Test fun sameDayEventsAreNotMerged() {

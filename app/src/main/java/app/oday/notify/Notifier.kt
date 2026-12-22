@@ -45,6 +45,12 @@ object Notifier {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** 누르면 그 기념일의 상세 화면이 열린다. 알림마다 요청 번호를 달리해 서로 덮어쓰지 않게 한다. */
+    private fun openEvent(ctx: Context, eventId: String, rc: Int) = PendingIntent.getActivity(
+        ctx, rc, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("go", "event:$eventId"),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     private fun builder(ctx: Context, ch: String) = Notification.Builder(ctx, ch)
         .setSmallIcon(R.drawable.ic_noti_d)
         .setContentIntent(open(ctx))
@@ -70,6 +76,7 @@ object Notifier {
                 setTextViewText(R.id.noti_title, title); setTextViewText(R.id.noti_big, big); setTextViewText(R.id.noti_sub, DDay.notiDateLine(e.mode, e.localDate))
             }
             val n = builder(app, CH_PIN)
+                .setContentIntent(openEvent(app, e.id, id))
                 .setContentTitle(title)
                 .setContentText(big + "  " + DDay.notiDateLine(e.mode, e.localDate))
                 .setStyle(Notification.DecoratedCustomViewStyle())
@@ -107,8 +114,9 @@ object Notifier {
             .filter { it.at.isAfter(last) && !it.at.isAfter(now) }
         val nm = app.getSystemService(NotificationManager::class.java)
         if (canNotify(app)) due.forEach {
-            val n = builder(app, CH_EVENT).setContentTitle(it.title).setContentText(it.content).setWhen(System.currentTimeMillis()).setShowWhen(true).setAutoCancel(true).build()
-            nm.notify((it.eventId + it.at).hashCode(), n)
+            val nid = (it.eventId + it.at).hashCode()
+            val n = builder(app, CH_EVENT).setContentIntent(openEvent(app, it.eventId, nid)).setContentTitle(it.title).setContentText(it.content).setWhen(System.currentTimeMillis()).setShowWhen(true).setAutoCancel(true).build()
+            nm.notify(nid, n)
         }
         prefs.edit().putLong("lastFired", now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).apply()
         rescheduleAll(app)

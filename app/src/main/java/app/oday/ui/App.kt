@@ -43,7 +43,16 @@ class Nav {
 @Composable
 fun ODayApp(vm: AppVM, onSaveImages: (List<app.oday.data.Ev>) -> Unit, onShare: (app.oday.data.Ev) -> Unit, pickPhoto: ((String?) -> Unit) -> Unit, host: Host, goTo: String? = null, onWent: () -> Unit = {}) {
     val nav = remember { Nav() }
-    LaunchedEffect(goTo) { if (goTo == "version") { nav.tab(Screen.Settings); nav.go(Screen.Version) }; if (goTo != null) onWent() }
+    LaunchedEffect(goTo) {
+        if (goTo == "version") { nav.tab(Screen.Settings); nav.go(Screen.Version) }
+        // 기념일 알림을 누르면 그 기념일의 상세 화면을 연다. 이미 지운 기념일이면 홈에 둔다.
+        if (goTo != null && goTo.startsWith("event:")) {
+            val id = goTo.removePrefix("event:")
+            nav.home()
+            if (vm.find(id) != null) nav.go(Screen.Detail(id))
+        }
+        if (goTo != null) onWent()
+    }
     BackHandler(enabled = nav.stack.size > 1) { nav.back() }
     LaunchedEffect(Unit) { vm.refreshToday() }
     Box(Modifier.fillMaxSize().background(C.bg)) {
